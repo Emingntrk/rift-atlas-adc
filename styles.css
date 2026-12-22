@@ -96,3 +96,15 @@ footer span{font:12px var(--sans);color:var(--muted)}
 .roster-count{color:var(--muted);font-size:13px;margin:0 0 12px}
 .fit-label{font-size:12px!important;color:var(--muted);margin-top:5px}
 .champion[data-fit="experimental"]{border-style:dashed}
+
+.class-filters{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 14px}
+.class-filter{cursor:pointer}
+.match-portraits{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:14px;max-width:520px;margin:0 auto 22px}
+.match-portrait{display:flex;align-items:center;flex-direction:column;gap:4px;text-align:center;min-width:0}
+.match-portrait img{width:clamp(56px,12vw,92px);height:clamp(56px,12vw,92px);object-fit:cover;border:2px solid var(--line);border-radius:16px;box-shadow:0 4px 10px #0002}
+.match-portrait strong{overflow-wrap:anywhere}
+.match-portrait small,.match-vs{color:var(--muted);font-weight:700}
+.match-vs{font-size:13px;letter-spacing:.12em}
+.inventory-tabs{margin-top:10px}
+.rune-tab{border:1px solid var(--line);border-radius:30px;padding:8px 13px;background:transparent;color:var(--muted);font-weight:650;font-size:13px;cursor:pointer}
+.rune-tab[aria-pressed=true]{background:var(--olive-dark);border-color:var(--olive-dark);color:white}

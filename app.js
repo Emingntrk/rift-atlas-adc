@@ -1,11 +1,12 @@
 (() => {
+  const atlasRole = "adc";
   const guides = window.ADC_GUIDES;
   const published = window.PUBLISHED_MATCHUPS || [];
   const $ = id => document.getElementById(id);
   const fitText = g => (g.fit === "common" ? "Yaygın rol" : g.fit === "experimental" ? "Rol dışı · Deneysel" : "Rol bilgisi bekleniyor") + " · " + (g.generated ? "Sınıf temelli öneri" : "Editoryal rehber");
   const fallbackItems = {...window.ATLAS_ITEM_NAMES,1054:"Doran’s Shield",1055:"Doran’s Blade",1056:"Doran’s Ring",1086:"Doran’s Bow",2003:"Health Potion",1036:"Long Sword",3070:"Tear of the Goddess",2523:"Hexoptics C44",3085:"Runaan’s Hurricane",3031:"Infinity Edge",3046:"Phantom Dancer",6676:"The Collector",3036:"Lord Dominik’s Regards",3033:"Mortal Reminder",6673:"Immortal Shieldbow",3026:"Guardian Angel",3153:"Blade of the Ruined King",3124:"Guinsoo’s Rageblade",3091:"Wit’s End",3078:"Trinity Force",3004:"Manamune",6694:"Serylda’s Grudge",3508:"Essence Reaver",6672:"Kraken Slayer",3072:"Bloodthirster",3006:"Berserker’s Greaves",3158:"Ionian Boots of Lucidity"};
   const fallbackRunes = {...window.ATLAS_RUNE_NAMES,8000:"Precision",8008:"Lethal Tempo",8009:"Presence of Mind",9103:"Legend: Bloodline",8017:"Cut Down",8300:"Inspiration",8345:"Biscuit Delivery",8347:"Cosmic Insight",8005:"Press the Attack",8021:"Fleet Footwork",9111:"Triumph",9104:"Legend: Alacrity",8014:"Coup de Grace",8400:"Resolve",8473:"Bone Plating",8444:"Second Wind",8010:"Conqueror",8299:"Last Stand",8451:"Revitalize",8369:"First Strike",8304:"Magical Footwear",8313:"Triple Tonic"};
-  const state = {champion:"Jinx", hero:null, scenario:-1, starter:null, version:"16.24.1", items:null, runes:{}, samples:[], imported:false};
+  const state = {filter:"recommended",runePage:0,inventory:"",champion:"Jinx", hero:null, scenario:-1, starter:null, version:"16.24.1", items:null, runes:{}, samples:[], imported:false};
   const cdn = () => "https://ddragon.leagueoflegends.com/cdn/" + state.version;
   const champIcon = id => cdn() + "/img/champion/" + id + ".png";
   const image = (src,alt="") => {
@@ -22,16 +23,21 @@
   };
   const current = () => guides.find(g => g.id === state.champion);
   const normalize = s => s.toLocaleLowerCase("tr").normalize("NFD").replace(/[\u0300-\u036f’']/g,"").replace(/ı/g,"i");
+  function renderFilters(){
+    window.AtlasPlanner.filterBar($("class-filters"),state.filter,key => {
+      state.filter = key; renderFilters(); renderChampions();
+    });
+  }
   function renderChampions(){
     const q = normalize($("search").value.trim());
-    const list = guides.filter(g => normalize(g.name + " " + g.id).includes(q));
+    const list = guides.filter(g => window.AtlasPlanner.matches(g,state.filter,q));
     const grid = $("champion-grid"); grid.replaceChildren();
     list.forEach(g => {
       const b = element("button","champion"); b.type = "button";
       b.setAttribute("aria-pressed",String(g.id === state.champion));
       b.append(image(champIcon(g.id)),element("span","",g.name));
       b.addEventListener("click",() => {
-        state.champion = g.id; state.scenario = -1; state.starter = null;
+        state.champion = g.id; state.scenario = -1; state.starter = null; state.runePage = 0; state.inventory = "";
         renderChampions(); renderGuide(); renderMatchControls();
         [...grid.children].find(el => el.dataset.id === g.id)?.focus({preventScroll:true});
       });
@@ -95,9 +101,10 @@
       starter.append(tabs,itemList(choices[selected].items),element("p","reason",choices[selected].note));
     } else starter.append(itemList(g.start));
     body.append(desc,block("Başlangıç eşyaları",starter),block("Çekirdek dizilim",itemList([g.core[0],g.boots,...g.core.slice(1)],true)));
+    const options = window.AtlasPlanner.options(g,atlasRole,state.items);
     const scenario = element("div");
     const buttons = element("div","scenarios");
-    ["Standart",...g.options.map(o => o.label)].forEach((label,i) => {
+    ["Standart",...options.map(o => o.label)].forEach((label,i) => {
       const b = element("button","scenario",label); b.type = "button";
       b.setAttribute("aria-pressed",String(state.scenario === i-1));
       b.addEventListener("click",() => {
@@ -110,7 +117,7 @@
     if(state.scenario < 0){
       scenario.append(element("p","reason","Çekirdek dizilimi temel al. Sonraki eşyalar için rakip takımın hasarını ve dayanıklılığını değerlendir."));
     } else {
-      const option = g.options[state.scenario];
+      const option = options[state.scenario];
       const detail = element("div","enter");
       detail.append(element("p","muted","Duruma göre değerlendirilecek alternatifler"),itemList(option.items),element("p","reason",option.reason));
       const example = [...new Set([g.core[0],g.boots,g.core[1],option.items[0],g.core[2]])];
@@ -118,20 +125,28 @@
       scenario.append(detail);
     }
     body.append(block("Durumsal eşyalar",scenario));
-    const runeInfo = element("div");
+    const inventory = element("div");
+    window.AtlasPlanner.inventory(inventory,g,atlasRole,state,options[state.scenario],state.items,itemList,renderGuide);
+    body.append(block("Geç oyun envanteri",inventory));
+    const runeInfo = element("div"), runeTabs = element("div","scenarios");
+    const pages = window.AtlasPlanner.runePages(g,atlasRole), page = pages[state.runePage] || pages[0];
+    pages.forEach((p,i) => {
+      const b = element("button","rune-tab",p.label); b.type = "button";
+      b.setAttribute("aria-pressed",String(i === state.runePage));
+      b.addEventListener("click",() => {state.runePage = i; renderGuide();}); runeTabs.append(b);
+    });
+    runeInfo.append(runeTabs);
     function runeGroup(label,ids){
       const group = element("div","rune-group"), row = element("div","rune-row");
       ids.forEach(id => {
         const r = state.runes[id], chip = element("span","rune");
         if(r?.icon) chip.append(image("https://ddragon.leagueoflegends.com/cdn/img/" + r.icon));
-        chip.append(element("span","",r?.name || fallbackRunes[id] || ("Rün #" + id)));
-        row.append(chip);
+        chip.append(element("span","",r?.name || window.ATLAS_RUNE_NAMES[id] || "Rün #" + id)); row.append(chip);
       });
       group.append(element("p","example-label",label),row); return group;
     }
-    runeInfo.append(runeGroup("Ana yol",g.runes.slice(0,5)),runeGroup("İkincil yol",g.runes.slice(5)));
-    runeInfo.append(element("p","reason","Rün parçaları için saldırı hızı, değişken güç ve can iyi bir başlangıçtır. Eşleşmeye göre uyarlayabilirsin."));
-    body.append(block("Önerilen rünler",runeInfo));
+    runeInfo.append(runeGroup("Ana yol",page.runes.slice(0,5)),runeGroup("İkincil yol",page.runes.slice(5)),element("p","reason",page.reason));
+        body.append(block("Önerilen rünler",runeInfo));
     host.append(head,body);
   }
   function validSamples(data){
@@ -173,6 +188,7 @@
     renderMatch();
   }
   function renderMatch(){
+    window.AtlasPlanner.portraits($("match-portraits"),current(),$("opponent"),guides,state.version);
     const opponent = $("opponent").value, source = $("match-patch").value;
     const result = $("match-result"); result.replaceChildren();
     if(source === "published"){
@@ -234,7 +250,7 @@
     } catch(err){$("import-status").textContent = err.message || "Dosya okunamadı.";}
     e.target.value = "";
   });
-  renderChampions(); renderGuide(); renderMatchControls();
+  renderFilters(); renderChampions(); renderGuide(); renderMatchControls();
   window.addEventListener?.("roster:updated",renderChampions);
   async function loadRiotData(){
     try {

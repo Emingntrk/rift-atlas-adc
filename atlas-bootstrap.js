@@ -6,7 +6,7 @@
   const ids = new Set(guides.map(g => g.id));
   function addChampion(c){
     if(!c || !c.id || ids.has(c.id)) return false;
-    guides.push(window.createAtlasGuide(c,role));
+    guides.push({...window.createAtlasGuide(c,role),tags:c.tags});
     ids.add(c.id);
     return true;
   }

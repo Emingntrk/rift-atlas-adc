@@ -12,6 +12,7 @@
   <script defer src="atlas-names.js"></script>
   <script defer src="atlas-guides.js"></script>
   <script defer src="atlas-bootstrap.js" data-role="adc"></script>
+  <script defer src="atlas-planner.js"></script>
   <script defer src="app.js"></script>
 </head>
 <body>
@@ -42,6 +43,7 @@
         <div><div class="eyebrow">01 / KATALOG</div><h2>Şampiyon seç</h2></div>
         <label class="search"><span aria-hidden="true">⌕</span><input id="search" type="search" placeholder="Şampiyon ara" autocomplete="off"></label>
       </div>
+      <div id="class-filters" class="class-filters" role="group" aria-label="Şampiyon türü"></div>
       <p id="roster-count" class="roster-count" aria-live="polite">173 şampiyon</p>
       <div id="champion-grid" class="champion-grid" aria-label="ADC şampiyonları"></div>
       <p id="search-empty" class="muted" hidden>Aramana uygun şampiyon bulunamadı.</p>
@@ -53,6 +55,7 @@
     <section id="matchups" class="section">
       <div class="section-heading"><div><div class="eyebrow">03 / KARŞILAŞTIRMA</div><h2>Eşleşme istatistikleri</h2></div></div>
       <div class="match-card">
+        <div id="match-portraits" class="match-portraits" aria-label="Şampiyon karşılaştırması"></div>
         <h3 id="match-champion" class="subhead"></h3>
         <div class="match-controls">
           <div><label for="opponent">Rakip alt koridor</label><select id="opponent"></select></div>

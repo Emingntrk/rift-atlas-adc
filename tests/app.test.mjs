@@ -36,7 +36,9 @@ test("all profiles render, expose matchup data and switch scenarios",() => {
   const document = {getElementById:id => elements[id],createElement:tag => new MockElement(tag)};
   const context = {window:{},document,matchMedia:() => ({matches:true}),fetch:() => Promise.reject(Error("offline"))};
   context.document.currentScript = {dataset:{role:"adc"}};
-  for(const file of ["guides.js","published.js","catalog.js","atlas-names.js","atlas-guides.js","atlas-bootstrap.js","app.js"]) runInNewContext(read(file),context,{filename:file});
+  for(const file of ["guides.js","published.js","catalog.js","atlas-names.js","atlas-guides.js","atlas-bootstrap.js","atlas-planner.js","app.js"]) runInNewContext(read(file),context,{filename:file});
+  assert.ok(elements["champion-grid"].children.length < 173);
+  elements["class-filters"].children.find(b => b.textContent === "Tümü").click();
   const guides = context.window.ADC_GUIDES, snapshots = context.window.PUBLISHED_MATCHUPS;
   assert.equal(guides.length,173); assert.equal(snapshots.length,22);
   assert.equal(new Set(guides.map(g => g.id)).size,173);
@@ -47,8 +49,8 @@ test("all profiles render, expose matchup data and switch scenarios",() => {
     assert.ok(button); button.click();
     assert.match(elements["guide-content"].textContent,new RegExp(g.name.replace(/[.*+?^${}()|[\]\\]/g,"\\$&")));
     assert.match(elements["match-result"].textContent,snapshot ? /kazanma oranı/ : /Veri bulunamadı/);
-    const scenarios = elements["guide-content"].querySelectorAll(".scenario");
-    assert.ok(scenarios.length >= 3); scenarios[scenarios.length-1].click();
+    const scenarios = elements["guide-content"].querySelectorAll(".scenario").filter(b => b.textContent === g.options.at(-1).label);
+    assert.ok(scenarios.length >= 1); scenarios[scenarios.length-1].click();
     assert.match(elements["guide-content"].textContent,/Örnek eşya sırası/);
   }
 });

@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f6f1e7">
+  <title>Rift Atlas — ADC Rehberi</title>
+  <link rel="stylesheet" href="styles.css">
+  <script defer src="guides.js"></script>
+  <script defer src="published.js"></script>
+  <script defer src="catalog.js"></script>
+  <script defer src="atlas-names.js"></script>
+  <script defer src="atlas-guides.js"></script>
+  <script defer src="atlas-bootstrap.js" data-role="adc"></script>
+  <script defer src="app.js"></script>
+</head>
+<body>
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="brand" href="#top" aria-label="Rift Atlas ana sayfa">
+        <span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 40 40" fill="none"><path d="M20 5 33 13v14L20 35 7 27V13L20 5Z" stroke="currentColor" stroke-width="1.8"/><path d="m12 25 8-15 8 15m-13-5h10m-13 8 8-5 8 5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+        <span>Rift Atlas<small>LEAGUE FIELD GUIDE</small></span>
+      </a>
+      <nav aria-label="Ana menü"><a href="#champions">Şampiyonlar</a><a href="#guide">Rehber</a><a href="#matchups">Eşleşmeler</a></nav>
+      <span class="patch"><i></i><span id="patch-label">Yama yükleniyor</span></span>
+    </div>
+  </header>
+  <main id="top">
+    <section class="hero" aria-labelledby="hero-title">
+      <div class="hero-art" id="hero-art"></div>
+      <div class="hero-shade"></div>
+      <div class="hero-content">
+        <div class="eyebrow"><span class="line"></span> BOT LANE / ADC</div>
+        <h1 id="hero-title">ADC <em>Rehberi</em></h1>
+        <p>Şampiyonuna uygun eşya dizilimlerini, rünleri ve rakip eşleşmelerini tek bir yerde keşfet.</p>
+        <a class="hero-button" href="#champions">Şampiyon seç <span aria-hidden="true">↗</span></a>
+      </div>
+      <div class="hero-caption"><span class="caption-dot"></span><span id="hero-name">Jinx</span><small>SEÇİLİ ŞAMPİYON</small></div>
+    </section>
+    <section id="champions" class="section">
+      <div class="section-heading">
+        <div><div class="eyebrow">01 / KATALOG</div><h2>Şampiyon seç</h2></div>
+        <label class="search"><span aria-hidden="true">⌕</span><input id="search" type="search" placeholder="Şampiyon ara" autocomplete="off"></label>
+      </div>
+      <p id="roster-count" class="roster-count" aria-live="polite">173 şampiyon</p>
+      <div id="champion-grid" class="champion-grid" aria-label="ADC şampiyonları"></div>
+      <p id="search-empty" class="muted" hidden>Aramana uygun şampiyon bulunamadı.</p>
+    </section>
+    <section id="guide" class="section">
+      <div class="section-heading"><div><div class="eyebrow">02 / DİZİLİM</div><h2>Şampiyon rehberi</h2></div></div>
+      <div class="guide-card" id="guide-content"></div>
+    </section>
+    <section id="matchups" class="section">
+      <div class="section-heading"><div><div class="eyebrow">03 / KARŞILAŞTIRMA</div><h2>Eşleşme istatistikleri</h2></div></div>
+      <div class="match-card">
+        <h3 id="match-champion" class="subhead"></h3>
+        <div class="match-controls">
+          <div><label for="opponent">Rakip alt koridor</label><select id="opponent"></select></div>
+          <div><label for="match-patch">Kaynak / yama</label><select id="match-patch"></select></div>
+        </div>
+        <div id="match-result" class="match-result" aria-live="polite"></div>
+        <div id="match-picks" class="match-picks"></div>
+        <div class="import-row"><label class="file-button" for="import-file">Veri dosyası yükle</label><input id="import-file" type="file" accept=".json,application/json" hidden><span id="import-status" class="muted">JSON biçiminde maç istatistikleri</span></div>
+      </div>
+    </section>
+    <p class="note">Dizilimler örnek rehberlerdir. Oyundaki yama değişikliklerini ve rakip takım kompozisyonunu dikkate al. Şampiyon görselleri ve oyun verileri Riot Games'e aittir.</p>
+  </main>
+  <footer>Rift Atlas <span>Bağımsız topluluk rehberi · Riot Games ile bağlantılı değildir.</span></footer>
+</body>
+</html>
